@@ -1,0 +1,44 @@
+# Dependencies
+node_modules/
+**/node_modules/
+
+# Build artifacts
+dist/
+**/dist/
+.astro/
+**/.astro/
+.vercel/
+**/.vercel/
+
+# Local tooling
+.ngrok/
+**/.ngrok/
+*.ngrok.exe
+ngrok.exe
+
+# Claude Code personal config
+.claude/
+
+# Environment
+.env
+.env.local
+.env.production
+.env.*.local
+
+# Editor
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+*.log

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 60" width="200" height="60">
+  <rect x="2" y="10" width="40" height="40" rx="6" fill="#1f6feb"/>
+  <text x="22" y="38" text-anchor="middle" fill="white" font-family="Inter, system-ui, sans-serif" font-weight="700" font-size="20">Y</text>
+  <text x="52" y="38" fill="#0a2540" font-family="Inter, system-ui, sans-serif" font-weight="700" font-size="22">YMS</text>
+  <text x="52" y="52" fill="#6c757d" font-family="Inter, system-ui, sans-serif" font-size="9">Yard Management</text>
+</svg>

@@ -1,0 +1,127 @@
+---
+title: Roles y permisos
+description: Quién puede hacer qué en el sistema. Cinco roles con permisos diferenciados.
+sidebar:
+  order: 1
+---
+
+import { Card, CardGrid, Aside, Badge } from '@astrojs/starlight/components';
+
+El sistema define **5 roles** con permisos diferenciados. Cada usuario tiene un rol global o roles por yard (multi-yard nativo, ADR-008).
+
+:::caution[Diferencia importante con el sistema actual]
+El sistema productivo de hoy **no separa roles formalmente** — las mismas personas rotan entre garita, rondín y oficina. El YMS nuevo introduce roles explícitos con permisos diferenciados, **sin obligar al cliente a cambiar quién hace qué**: las mismas personas pueden tener varios roles, pero la auditoría queda clara.
+:::
+
+---
+
+## Los 5 roles
+
+<CardGrid>
+  <Card title="Admin" icon="seti:lock">
+    **Configuración global** del sistema y gestión de usuarios y patios.
+
+    - Crea/edita yards (perímetros, zonas, layout).
+    - Administra catálogos cerrados (Carrier, Line, etc.).
+    - Asigna roles a usuarios (incluyendo roles por yard).
+    - Configura integraciones (Samsara, webhooks).
+
+    **Acceso:** Web únicamente.
+
+    **Audiencia típica:** IT del cliente o equipo de operaciones central.
+  </Card>
+
+  <Card title="Yard Manager (jefe de patio)" icon="seti:notebook">
+    **Supervisión del patio** y resolución de excepciones.
+
+    - Edita el layout de zonas de su yard (con versionado).
+    - Fuerza el cierre de registros de entrada por error.
+    - Cambia zona de un trailer sin esperar al rondín.
+    - Consulta bitácora del personal de patio en su turno.
+    - **Resuelve anomalías** con razón documentada.
+
+    **Acceso:** Web principal, ocasional desde móvil.
+
+    **Audiencia típica:** jefe de patio o encargado de turno.
+  </Card>
+
+  <Card title="Operator (personal de patio)" icon="rocket">
+    **Captura primaria** de la operación. *También llamado patiero o yardista.*
+
+    - Registra entradas (QR de hoja de salida o captura manual).
+    - Registra salidas con verificación de sellos.
+    - Confirma/corrige zonas en **rondín**.
+    - Reporta anomalías e incidentes con foto.
+
+    **Acceso:** Móvil principal (en campo y caseta) · puede usar Web.
+
+    **Audiencia típica:** personal en garita, rondín u oficina rotando.
+
+    <Aside type="caution" title="No confundir">
+      `Operator` aquí = **personal de patio**. NO es el chofer del tractor — el chofer no usa el sistema.
+    </Aside>
+  </Card>
+
+  <Card title="Gate Operator (caseta)" icon="seti:eye">
+    **Vista especializada** para personal de vigilancia.
+
+    - Monitor de trailers aproximándose (detección anticipada por GPS).
+    - Lista en vivo de cruces de entrada/salida.
+    - Alerta cuando un trailer sale sin haber sido liberado en sistema.
+    - Botón rápido para registrar visitantes.
+
+    **Acceso:** Web en monitor de caseta.
+
+    **Audiencia típica:** personal de vigilancia en garita de entrada/salida.
+  </Card>
+
+  <Card title="Viewer (consulta)" icon="open-book">
+    **Solo lectura.**
+
+    - Consulta de trailers, zonas, eventos, anomalías.
+    - Dashboard y reportes en formato lectura.
+    - Sin permisos para modificar nada.
+
+    **Acceso:** Web.
+
+    **Audiencia típica:** auditoría, gerencia, integraciones internas.
+  </Card>
+</CardGrid>
+
+---
+
+## Matriz resumen de permisos
+
+| Acción | Admin | Yard Manager | Operator | Gate Operator | Viewer |
+|---|:---:|:---:|:---:|:---:|:---:|
+| Registrar entrada / salida | ✅ | ✅ | ✅ | ✅ | — |
+| Confirmar / corregir zona en rondín | ✅ | ✅ | ✅ | — | — |
+| Forzar cierre de Assignment | ✅ | ✅ | — | — | — |
+| Editar layout de zonas | ✅ | ✅ | — | — | — |
+| Resolver anomalías | ✅ | ✅ | reporta | reporta | — |
+| Administrar catálogos | ✅ | — | — | — | — |
+| Gestionar usuarios y permisos | ✅ | parcial (su yard) | — | — | — |
+| Vista de caseta (entrada/salida en vivo) | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Reportes y consulta histórica | ✅ | ✅ | ✅ | ✅ | ✅ |
+
+---
+
+## Multi-yard: permisos por patio
+
+Un mismo usuario puede tener **roles distintos en patios distintos**:
+
+| Usuario | Patio Dulces Nombres | Patio Saltillo |
+|---|---|---|
+| María (jefa central) | YardManager | YardManager |
+| Juan (operador rotativo) | Operator | Operator |
+| Pedro (auditor) | Viewer | Viewer |
+| Lucía (jefa Saltillo) | — | YardManager |
+
+Esto se gestiona vía la entidad `UserYardAccess` (ADR-008).
+
+---
+
+## Siguiente paso
+
+- [Casos de uso del día a día](/3-operacion/casos-de-uso/) — los 5 escenarios más frecuentes en operación.
+- [Workflow — Registro de entrada](/3-operacion/workflows/registro-entrada/) — detalle paso a paso.

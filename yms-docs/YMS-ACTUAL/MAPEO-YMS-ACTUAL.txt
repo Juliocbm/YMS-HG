@@ -1,0 +1,160 @@
+# YMS ACTUAL
+
+## Pantalla de arribo (entrada/salida de patio) en appMovil
+
+--tipo de arribo:
+	*vacio
+	*cargado
+	*tractor
+	*caja/remolque externo
+--que empresa:
+	*hg
+	*ch
+	*rl
+	*ld
+--tipo unidad:
+	*propio
+	*externo
+--tipo de viaje: 
+	local(tractores sin camarote)
+	carretera(tractores con camarote)
+	importación
+	exportación
+	domestico
+--numero de tractor
+--linea de caja/remolque (si no trae caja/remolque le ponen un comodin llamado "tractor")
+--numero de caja/remolque (si no trae caja/remolque l eponen el mismo numero del tractor)
+--etiqueta de caja/remolque (parece que concatena "UNID" + numero de caja/remolque)
+--estatus de caja/remolque ("vacio" por defecto, parece que no lo llenan)
+--contenido de remolque
+--estatus tractor (null por defecto, parece que no lo llenan)
+--ubicación tractor (no lo llenan)
+--ubicación caja/remolque (no lo llenan)
+--operador (siempre le ponen "0")
+--licencia
+--origen
+--tipo: 
+	*entrada
+	*salida
+--sello1 - sello2 - sello3 (no lo llenan)
+--observaciones (le preguntan "a donde van" y es lo que ponen)
+--bool "dañado" (no lo marcan)
+--descripción de daño
+
+
+Observación: Parece que existe un documento llamado "carta de instrucciones/hoja de salida" en la cual viene el 90% de la información, y parece que tiene un QR que si uno lo escanea te expone esa información.
+
+------------------------------------------------------------------------------------------------------------------
+
+## Pantalla Inventario-básico en appMovil
+
+--Identificación de caja/remolque
+--Ubicación de caja/remolque (al parecer no usan las zonas del patio)
+	cajas ventas
+	cajas nuevas
+	cajas clientes
+	patio dulcesnombres (siempre usan el comodin)
+	
+--contenido (siempre usan cargada o vacia)
+	retornable nacional
+	retornable exportacion
+	cargada
+	vacia
+
+--identificador de caja/remolque
+
+------------------------------------------------------------------------------------------------------------------
+
+## Elementos que operan el sistema YMS
+
+--Elemento en puerta con appMovil (entradas/salidas, principalmente es quien ingresa la información al sistema)
+--Elemento que hace rondin para inventario con appMovil
+--Elemento en oficina con appWeb (visor de datos, ahí se ve la información completa y se hacen ajustes puntuales)
+
+**Usualmente son las mismas personas que rotan posición, todos hacen todo, en cierto momento.**
+
+------------------------------------------------------------------------------------------------------------------
+
+## Mecanica de escaneo de caja/remolque con appMovil
+
+**Se escanea un codigo de barras (VRLE5613) que lleva la caja/remolque**
+
+Observaciones:
+	*Es una mecánica se mucho esfuerzo y diciplina, pero de muy poco valor, ya que el escaneo solo obtiene el código_identificador_caja y no tener que teclearlo.
+	*Es una mecánica que no se realiza por que los códigos de barra no se colocan en tiempo y forma en caja/remolque.
+	*El código de barra no tiene una nomenclatura homologada, ellos ponen el código_identificador_caja que quieren.
+
+Posiblemente esperado: Obtener mas información de la caja/remolque no solo el código_identificador_caja.
+
+------------------------------------------------------------------------------------------------------------------
+
+## Visor en appWeb
+
+**Visor con tabla de entradas y salidas, también tabla de inventario**
+
+--La tabla de entradas es igual a la de salidas, quizá solo cambia la fecha que una es fecha_Salida y otra es fecha_entrada.
+	campos tabla entradas:
+		condición(Ej. "corregir filtraciones")
+		daño(Ej. "filtraciones") 
+		linea(Ej. "HG")
+		código_identificador_caja(Ej. "VRLE5613")
+		num_caja(Ej. "14208")
+		folio(Ej. "5434355")
+		patio(Ej. "Patio saltillo")
+		ubicacion(Ej. "Patio saltillo")
+		tipo viaje(Ej. "carretera")
+		contenido(Ej. "vacia")
+		ultima accion(Ej. "arrival(web)")
+		dias estancia(Ej. "2")
+		fecha entrada(Ej. "2")
+		registro_entrada(Ej. "Jose Manuel Robles")
+
+	campos tabla salidas:
+		carrier local(Ej. "NO PONER VALOR EN BLANCO")
+		linea(Ej. "HG")
+		código_identificador_caja(Ej. "VRLE5613")
+		num_caja(Ej. "14208")
+		num_tractor(Ej. "TR-7323")
+		folio(Ej. "5434355")
+		operador
+		compañia transporte(Ej. "dexo")
+		contenido(Ej. "vacia")		
+		fecha salida(Ej. "2")
+		registro_salida(Ej. "Jose Manuel Robles")
+		destino(Ej. "SISAMEX") --este dato no es un catalogo, es un campo abierto, escriben lo que quieren
+
+--La tabla de inventarios muestra las cajas/remolques y su ubicacione asi como su estatus (cargada, vacia, etc)
+	campos tabla inventario:
+		condición(Ej. "corregir filtraciones")
+		daño(Ej. "filtraciones") 
+		linea(Ej. "HG")
+		código_identificador_caja(Ej. "VRLE5613")
+		num_caja(Ej. "14208")
+		folio(Ej. "5434355")
+		patio(Ej. "Patio saltillo")
+		ubicacion(Ej. "Patio saltillo")
+		tipo viaje(Ej. "carretera")
+		contenido(Ej. "vacia")
+		ultima accion(Ej. "arrival(web)")
+		dias estancia(Ej. "2")
+		fecha entrada(Ej. "2")
+		registro_entrada(Ej. "Jose Manuel Robles")
+
+
+**Cabe aclarar que el YMS lo utilizan en diversos patios, por lo que en el sistema se pueden visualizar el inventario de todos los remolques**
+**Parece que gran parte de los campos de ingreso de datos son campos abiertos, haciendo que la información entre al sistema sucia, no homologada, sin relación, que hace dificl su explotación**
+**Parece tener funcionalidades de mucho esfuerzo y poco valor como el escaneo de código_identificador por código de barras**
+**También parece que tiene tareas de inspección de remolques por daños, pero sin una herramienta funcional en el YMS actual**
+
+## Quick wins
+	*estandarizar datos con catalogos
+	*facilitar sistema de inspección sencillo
+	*reducir datos requeridos para entradas y salidas
+	*facilitar la obtención de datos mediante qr de "carta de instrucciones/hoja de salida"
+	
+
+
+
+
+
+

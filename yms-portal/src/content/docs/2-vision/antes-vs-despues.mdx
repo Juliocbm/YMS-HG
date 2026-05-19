@@ -1,0 +1,131 @@
+---
+title: Antes vs Después
+description: Comparativa lado a lado entre el sistema actual del cliente y el YMS nuevo.
+sidebar:
+  order: 3
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+Esta sección compara, en términos operativos y de calidad de dato, el **sistema productivo actual** del cliente (validado in situ con el responsable operativo) contra la propuesta del **YMS nuevo**.
+
+<Aside type="note">
+Fuente del estado actual: [`yms-docs/YMS-ACTUAL/descripcion-yms-actual.md`](../../../../../yms-docs/YMS-ACTUAL/descripcion-yms-actual.md), basado en mapeo realizado in situ.
+</Aside>
+
+---
+
+## Cuadro comparativo
+
+<table class="compare-table">
+  <thead>
+    <tr>
+      <th>Aspecto</th>
+      <th>Sistema actual</th>
+      <th>YMS nuevo</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>Captura de un arribo</strong></td>
+      <td class="before">~23 campos manuales · ~3 minutos por trailer</td>
+      <td class="after">QR de hoja de salida pre-llena ~90% · <strong>30-60 segundos</strong></td>
+    </tr>
+    <tr>
+      <td><strong>Calidad del dato</strong></td>
+      <td class="before">~50% texto libre · ~43% campos con basura o vacíos</td>
+      <td class="after">~10% texto libre · catálogos cerrados en el resto</td>
+    </tr>
+    <tr>
+      <td><strong>Sellos del trailer</strong></td>
+      <td class="before">Campos existen pero <strong>nunca se llenan</strong></td>
+      <td class="after">Entidad <code>TrailerSeal</code> · verificación al salir · anomalía <code>SealMismatch</code> si no coinciden</td>
+    </tr>
+    <tr>
+      <td><strong>Chofer del tractor</strong></td>
+      <td class="before">Campo "Operador" siempre capturado como <code>"0"</code></td>
+      <td class="after"><code>DriverName</code> + <code>DriverLicense</code> pre-llenados por el QR</td>
+    </tr>
+    <tr>
+      <td><strong>Zonas dentro del patio</strong></td>
+      <td class="before">Existen 4 zonas pero casi siempre se usa el comodín <code>"patio dulces nombres"</code></td>
+      <td class="after">Zona como <strong>unidad operativa mínima</strong> · polígono geográfico · validada por rondín</td>
+    </tr>
+    <tr>
+      <td><strong>GPS</strong></td>
+      <td class="before">No integrado · sin validación cruzada</td>
+      <td class="after">Samsara como <strong>mecanismo de confirmación</strong> · detecta entradas/salidas sin captura previa</td>
+    </tr>
+    <tr>
+      <td><strong>Inspección de daños</strong></td>
+      <td class="before">Solo campos <code>boolDañado</code> + <code>descripción</code> · sin foto · sin workflow</td>
+      <td class="after">Inspección 360° obligatoria · 4 fotos al entrar y salir · comparación lado a lado en reclamaciones</td>
+    </tr>
+    <tr>
+      <td><strong>Roles y permisos</strong></td>
+      <td class="before">Sin segregación formal · las mismas personas rotan posición</td>
+      <td class="after">5 roles definidos (Admin / YardManager / Operator / GateOperator / Viewer) · permisos por yard</td>
+    </tr>
+    <tr>
+      <td><strong>Operación multi-patio</strong></td>
+      <td class="before">Implícita · sin permisos diferenciados por patio</td>
+      <td class="after"><strong>Multi-yard nativo desde Sprint 1</strong> · <code>UserYardAccess</code> por usuario y por yard</td>
+    </tr>
+    <tr>
+      <td><strong>Operación offline</strong></td>
+      <td class="before">No documentada · sin garantías</td>
+      <td class="after">PWA con <strong>outbox local</strong> · sincronización automática · resolución de conflictos</td>
+    </tr>
+    <tr>
+      <td><strong>Anomalías</strong></td>
+      <td class="before">No hay sistema de detección · todo es texto en "observaciones"</td>
+      <td class="after">10 categorías detectadas automáticamente · severidad · workflow de resolución auditado</td>
+    </tr>
+    <tr>
+      <td><strong>Histórico y auditoría</strong></td>
+      <td class="before">Tablas de visor sin trazabilidad profunda</td>
+      <td class="after">Audit log inmutable · timeline completo por trailer · evidencia objetiva ante disputas</td>
+    </tr>
+    <tr>
+      <td><strong>Escaneo de código de barras</strong></td>
+      <td class="before">Existe pero <strong>obtiene solo el ID</strong> que igual hay que teclear · códigos no homologados</td>
+      <td class="after"><strong>Eliminado.</strong> Sustituido por escaneo de QR de hoja de salida que entrega información útil</td>
+    </tr>
+    <tr>
+      <td><strong>Integraciones (TMS / WMS / ERP)</strong></td>
+      <td class="before">No documentadas</td>
+      <td class="after">Webhooks firmados HMAC · API REST de consulta · integración nativa con Samsara</td>
+    </tr>
+  </tbody>
+</table>
+
+---
+
+## Métricas estimadas de mejora
+
+| Métrica | Estado actual | YMS nuevo | Reducción |
+|---|---|---|---|
+| Campos capturados por arribo | ~23 | ~5-7 visibles (QR llena el resto) | ~70% |
+| Tiempo de captura | ~3 minutos | 30-60 segundos | ~70-80% |
+| % de campos como texto libre | ~50% | ~10% | ~80% |
+| % de campos vacíos / con basura | ~43% | menor a 5% (objetivo) | mayor a 85% |
+
+---
+
+## Quick wins del cliente — cobertura
+
+Los **cuatro Quick Wins** que el propio cliente identificó están incluidos en el alcance del MVP:
+
+| # | Quick win | Cómo lo cubrimos |
+|---|---|---|
+| 1 | Estandarizar datos con catálogos | **Pilar 7** — catálogos cerrados administrados por Admin |
+| 2 | Inspección sencilla con foto | Inspección 360° obligatoria al entrar y salir |
+| 3 | Reducir datos requeridos | **Pilar 2** — captura mínima + QR pre-llena el resto |
+| 4 | Aprovechar QR de la hoja de salida | **Pilar 2** — entrada primaria por escaneo de QR (ADR-040) |
+
+---
+
+## Continúa el recorrido
+
+- Vuelve a [Los 8 pilares](/2-vision/8-pilares/).
+- Continúa con [Operación →](/3-operacion/roles-y-permisos/) — quién hace qué en el día a día.

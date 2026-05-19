@@ -1,0 +1,206 @@
+---
+title: Decisiones técnicas clave (ADRs)
+description: Las 7 decisiones arquitectónicas más relevantes para entender la solución, en formato Nygard.
+sidebar:
+  order: 2
+---
+
+import { Tabs, TabItem, Aside, Badge } from '@astrojs/starlight/components';
+
+Cada **ADR (Architecture Decision Record)** documenta una decisión en formato Nygard: *contexto, decisión, consecuencias.* Aquí se destacan las **7 más relevantes** para entender la solución. El listado completo de 36 ADRs está en [Anexos](/anexos/adrs-completos/).
+
+Cada ADR tiene dos pestañas:
+
+- **Resumen ejecutivo** — para directivos y operaciones.
+- **Detalle técnico** — para IT y arquitectos.
+
+---
+
+## ADR-038 — Zona como unidad operativa mínima
+
+<Tabs>
+  <TabItem label="Resumen ejecutivo">
+    **Qué se decidió:** la **zona** (50-200m, ej. "Zona Norte") es la unidad mínima de ubicación de un trailer. **No hay slots ni cajones** dentro de las zonas.
+
+    **Por qué:** el patio del cliente no tiene marcas físicas en el piso (es terraplén irregular), no se pueden poner postes con QR (riesgo de colisión con tractos), y el GPS comercial tiene precisión de ±15-30m — distingue zonas, no posiciones dentro de ellas.
+
+    **Beneficio:** modelo simple, captura rápida (dropdown de 10-20 zonas), sin infraestructura física requerida en el patio.
+
+    **Trade-off aceptado:** no se podrá consultar "qué trailer está en la fila 3, cajón 7" — sólo "qué trailers están en Zona Norte". El cliente lo aceptó como reflejo fiel de su operación real.
+  </TabItem>
+  <TabItem label="Detalle técnico">
+    **Modelo de datos (§14.5 de la propuesta-maestra):**
+
+    - `Assignment` → `ZoneId` (no a sub-posición). `UNIQUE FILTERED INDEX` sobre `(YardId, TrailerId)` con `Status = 'Confirmed'` garantiza una asignación activa por trailer por yard. La zona NO es exclusiva — N trailers pueden coexistir en una zona.
+    - `MovementEvent` → `ZoneId`. Tipos: `EntryRegistered`, `ExitRegistered`, `OperatorZoneConfirmed`, `OperatorZoneCorrected`, `GpsConfirmedEntry`, `GpsConfirmedExit`, `InternalMove`.
+    - `Anomaly` → `ZoneId`.
+    - `LayoutVersion` versiona el conjunto de Zones; cada publicación archiva la anterior y genera `LayoutSnapshot` para histórico.
+
+    **Tablero SVG (§14.3):** renderiza ~10-20 polígonos con contador agregado de trailers por zona.
+
+    **Editor de zonas:** el `YardManager` crea/edita zonas como polígonos con nombre y código.
+
+    **ADRs relacionados:** ADR-014 (amended), ADR-039 (GPS confirma, personal de patio registra).
+  </TabItem>
+</Tabs>
+
+---
+
+## ADR-039 — GPS como mecanismo de confirmación, no fuente de verdad
+
+<Tabs>
+  <TabItem label="Resumen ejecutivo">
+    **Qué se decidió:** el **personal de patio** es la fuente de verdad de toda entrada, salida y movimiento. El **GPS Samsara confirma** lo que el personal ya capturó, no genera eventos por sí solo.
+
+    **Por qué:** el cliente clarificó que su cultura es "el personal captura todo, el GPS valida". No quieren un sistema donde "el GPS decidió" sin intervención humana. Además, el GPS Samsara tiene ±15-30m de precisión — no es suficiente para confiar en él como única fuente.
+
+    **Beneficio:** cultura alineada con el cliente, trailers visitantes (~5% sin GPS) tienen flujo de primera clase (no excepción), anomalías más accionables.
+
+    **Trade-off aceptado:** menos automatización vs propuesta original; latencia mayor en detección de salidas fantasma (mitigado con anomalía `UnexpectedManualGap`).
+  </TabItem>
+  <TabItem label="Detalle técnico">
+    **Reorientación del pipeline Samsara (Sprints 14-15):**
+
+    - El webhook sigue recibiendo posiciones GPS sin cambios.
+    - El worker async **ya no genera `MovementEvent` automáticos** de tipo EnteredYard/LeftYard/MovedToZone.
+    - En su lugar, el worker:
+      1. Busca eventos manuales recientes pendientes de confirmación GPS.
+      2. Si encuentra match (ej. `EntryRegistered` hace 10 min + GPS reporta cruce de geofence ahora): actualiza `MovementEvent.GpsConfirmedAt`.
+      3. Si GPS reporta evento sin contraparte manual: genera `Anomaly.UnexpectedManualGap` (severidad Medium).
+
+    **Confirmación de zona:** GPS asigna zona automáticamente (señal débil) → personal confirma o corrige en rondín → si zona corregida ≠ zona GPS, anomalía `OperatorCorrectedGpsZone` (Low, informativa).
+
+    **Trailers sin Samsara (`IsGpsCapable = false`):** no hay confirmación GPS posible. La zona DEBE confirmarse en rondín dentro de 4h o se genera `VisitorZoneUnconfirmed`.
+
+    **Supersedes:** ADR-011 (Samsara como motor de eventos). **Extiende:** ADR-014.
+  </TabItem>
+</Tabs>
+
+---
+
+## ADR-040 — ShipmentDocument con QR como entrada primaria
+
+<Tabs>
+  <TabItem label="Resumen ejecutivo">
+    **Qué se decidió:** el documento físico que trae el transportista (la "carta de instrucciones / hoja de salida") se modela como entidad `ShipmentDocument`. El personal de patio **escanea su QR** como primer paso del registro de entrada — el sistema pre-llena ~90% de los campos.
+
+    **Por qué:** el propio cliente identificó este Quick Win. Hoy el personal de patio transcribe a mano lo que el QR ya contiene; reducir captura de ~20 campos a "scan + confirmar" baja el tiempo de 3 minutos a 30 segundos.
+
+    **Beneficio:** ~70-80% de reducción en tiempo de captura, sellos como entidad de primera clase, trailers visitantes tienen identificación estructurada.
+
+    **Trade-off aceptado:** nueva entidad agregada al modelo (CRUD adicional); si el TMS del cliente no emite QR todavía, el flujo degrada a captura manual (variante 2).
+  </TabItem>
+  <TabItem label="Detalle técnico">
+    **Modelo:**
+
+    ```csharp
+    public class ShipmentDocument : AuditableEntity {
+      public string Folio { get; private set; }
+      public string QrCode { get; private set; }
+      public DateTime IssuedAt { get; private set; }
+      public Guid? CarrierId { get; private set; }
+      public Guid? LineId { get; private set; }
+      public string? BoxNumber { get; private set; }
+      public Guid? TripTypeId { get; private set; }
+      public Guid? ContentTypeId { get; private set; }
+      public string? DriverName { get; private set; }
+      public string? DriverLicense { get; private set; }
+      public Guid? TrailerId { get; private set; }
+      public Guid? MovementEventId { get; private set; }
+    }
+
+    public class TrailerSeal : AuditableEntity {
+      public Guid TrailerId { get; private set; }
+      public int Position { get; private set; }  // 1, 2, 3
+      public string Number { get; private set; }
+      public Guid? AppliedInDocumentId { get; private set; }
+      public DateTime AppliedAt { get; private set; }
+      public DateTime? RemovedAt { get; private set; }
+      public Guid? RemovalPhotoId { get; private set; }
+    }
+    ```
+
+    **Variantes del flujo (Sprint 11/11.5):**
+
+    1. **QR escaneado (~80%):** `MovementEvent.EntryRegistered` con `Source = ManualEntry` y `ShipmentDocumentId` enlazado.
+    2. **Manual fallback (~20%):** captura solo campos críticos desde catálogos cerrados.
+
+    **Sellos:** capturados al entrar, verificados al salir — si no coinciden, anomalía `SealMismatch` (High).
+  </TabItem>
+</Tabs>
+
+---
+
+## ADR-008 — Multi-yard nativo desde Sprint 1
+
+<Tabs>
+  <TabItem label="Resumen ejecutivo">
+    **Qué se decidió:** el sistema soporta **multiple yards desde el día uno**, con permisos por yard. Un mismo usuario puede tener acceso a varios patios con roles diferenciados.
+
+    **Por qué:** el cliente ya opera multi-patio (Dulces Nombres + Saltillo) pero su sistema actual no diferencia permisos. Diseñar multi-yard desde el inicio evita re-arquitecturas costosas después.
+
+    **Beneficio:** sin retrabajo cuando el cliente agregue un nuevo patio; permisos granulares por yard desde el inicio.
+  </TabItem>
+  <TabItem label="Detalle técnico">
+    Entidad `UserYardAccess(UserId, YardId, Role)`. Todas las queries de operación filtran por `YardId` desde el repositorio. `Trailer.CurrentYardId` es nullable para soportar trailers visitantes que aún no entran a ningún yard.
+
+    Particionamiento de tablas históricas (`MovementEvent`, `AuditLog`) por `YardId` previsto en ADR-007 para escalabilidad.
+  </TabItem>
+</Tabs>
+
+---
+
+## ADR-001 — Result pattern obligatorio
+
+<Tabs>
+  <TabItem label="Resumen ejecutivo">
+    **Qué se decidió:** los errores de negocio (validaciones, reglas, conflictos) **no se lanzan como excepciones**. Se retornan como objetos `Result<T>` con error tipado.
+
+    **Beneficio:** flujo de errores predecible y testeable; los logs no se contaminan con `BusinessException`; los controllers traducen `Result` a HTTP status code de forma uniforme.
+  </TabItem>
+  <TabItem label="Detalle técnico">
+    Sólo excepciones para errores **inesperados** (BD caída, deserialización imposible, bug). Toda regla de dominio retorna `Result.Failure<T>(ErrorCode, message)`.
+
+    `Pipeline Behaviors` de MediatR transforman `Result.Failure` en respuestas HTTP apropiadas (400/404/409) automáticamente.
+  </TabItem>
+</Tabs>
+
+---
+
+## ADR-002 — CQRS con MediatR y Pipeline Behaviors
+
+<Tabs>
+  <TabItem label="Resumen ejecutivo">
+    **Qué se decidió:** comandos (escritura) y queries (lectura) están separados, ambos pasan por **MediatR**. Aspectos transversales (validación, audit, logging) son **pipeline behaviors** reutilizables.
+
+    **Beneficio:** cada handler tiene una sola responsabilidad; la validación/auditoría no se duplica; nuevos endpoints pasan por las mismas garantías sin código duplicado.
+  </TabItem>
+  <TabItem label="Detalle técnico">
+    Estructura típica: `Command → ValidationBehavior → AuthorizationBehavior → AuditBehavior → Handler → DbContext.SaveChanges → DomainEvents → Webhooks`.
+
+    Queries son read-only — usan proyecciones específicas a DTOs sin tracking del DbContext.
+  </TabItem>
+</Tabs>
+
+---
+
+## ADR-035 — `data-testid` obligatorio para selectores E2E
+
+<Tabs>
+  <TabItem label="Resumen ejecutivo">
+    **Qué se decidió:** los componentes interactivos del frontend llevan **atributo `data-testid`** estable, usado por las pruebas end-to-end (Playwright).
+
+    **Beneficio:** las pruebas no se rompen cuando un diseñador cambia clases CSS o estructura HTML. Las pruebas describen *qué hace* el usuario, no *qué tag* hay.
+  </TabItem>
+  <TabItem label="Detalle técnico">
+    Convención: `data-testid="<contexto>-<componente>-<acción>"` (ej. `data-testid="entry-form-submit"`).
+
+    Playwright E2E selecciona exclusivamente por `data-testid`; los selectores CSS y XPath están prohibidos en pruebas E2E (lint rule).
+  </TabItem>
+</Tabs>
+
+---
+
+## Listado completo (36 ADRs)
+
+Para el inventario completo en formato Nygard, ver [Anexos → ADRs completos](/anexos/adrs-completos/) o descargar directamente el archivo [`architecture-decision-records.md`](../../../yms-docs/01-tecnico/architecture-decision-records.md).

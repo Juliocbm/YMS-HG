@@ -1,0 +1,134 @@
+---
+title: Propuesta YMS — H&G Transportaciones / JCBM
+description: Sistema de gestión de patio (Yard Management System) para Dulces Nombres, Apodaca NL. Recorrido guiado por la solución propuesta.
+template: splash
+hero:
+  tagline: Digitalización completa del patio Dulces Nombres — zona como unidad operativa, GPS Samsara como confirmación, multi-yard nativo. Versión 1.5 · mayo 2026.
+  image:
+    file: ../../assets/logo.svg
+  actions:
+    - text: Iniciar recorrido por el paso 1
+      link: /1-contexto/situacion-actual/
+      icon: right-arrow
+      variant: primary
+    - text: Saltar a la propuesta técnica
+      link: /4-tecnico/stack-y-arquitectura/
+      icon: setting
+      variant: secondary
+    - text: Descargar propuesta completa (693 KB)
+      link: /anexos/propuesta-tecnica-completa/
+      icon: document
+      variant: minimal
+---
+
+import { Card, CardGrid, LinkCard, Aside } from '@astrojs/starlight/components';
+
+## ¿Cómo está organizado este portal?
+
+Este sitio organiza la propuesta del **YMS — Yard Management System** en un recorrido de **5 pasos** (de "porqué cambiar" a "cuándo entregamos"), más una sección de **Anexos** con documentación de referencia.
+
+**Audiencia mixta:** directivos, líder de operaciones e IT del cliente. Cada sección indica para quién está pensada y las páginas técnicas tienen pestañas "Resumen ejecutivo / Detalle técnico" para que cada perfil encuentre lo que necesita.
+
+**Duración estimada del recorrido completo:** 45–60 minutos.
+
+:::tip[Navegación]
+- **Menú lateral izquierdo:** índice completo con todas las páginas. Usa el botón ☰ en móvil.
+- **Barra superior:** buscador integrado (atajo `Ctrl + K`) sobre las **~2,900 palabras** del portal.
+- **Botones "Iniciar recorrido"** te llevan al paso 1. Las cards de abajo permiten saltar a una página específica.
+:::
+
+---
+
+## Índice completo del portal
+
+### 1️⃣ Contexto — *¿Por qué necesitamos un YMS nuevo?*
+
+<Aside type="note">Audiencia: directivos · líder de operaciones · IT del cliente.</Aside>
+
+<CardGrid>
+  <LinkCard title="Situación actual del patio" href="/1-contexto/situacion-actual/" description="Cómo opera hoy el patio Dulces Nombres con su YMS heredado: ~23 campos manuales por arribo, multi-patio implícito y el documento físico con QR que nadie aprovecha." />
+  <LinkCard title="Pain points identificados" href="/1-contexto/pain-points/" description="Los 3 síntomas dominantes del sistema actual: captura abundante de baja calidad, datos sucios y esfuerzos sin retorno." />
+  <LinkCard title="Quick wins inmediatos" href="/1-contexto/quick-wins/" description="Las 4 mejoras que el cliente mismo identificó como prioritarias — todas incluidas en el alcance del MVP." />
+</CardGrid>
+
+### 2️⃣ Visión — *¿Qué hace el sistema?*
+
+<Aside type="note">Audiencia: directivos · líder de operaciones.</Aside>
+
+<CardGrid>
+  <LinkCard title="¿Qué es el YMS?" href="/2-vision/que-es-yms/" description="Definición ejecutiva: para qué sirve, para quién está pensado, cómo se diferencia del sistema actual." />
+  <LinkCard title="Los 8 pilares funcionales" href="/2-vision/8-pilares/" description="Las 8 capacidades fundamentales (digital twin, captura primaria, GPS como confirmación, rondín, multi-yard, offline, catálogos, sellos) presentadas como cards visuales." />
+  <LinkCard title="Antes vs Después" href="/2-vision/antes-vs-despues/" description="Tabla comparativa de 14 aspectos del sistema actual vs el YMS nuevo, con métricas de mejora estimadas." />
+</CardGrid>
+
+### 3️⃣ Operación — *¿Cómo se usa en el día a día?*
+
+<Aside type="note">Audiencia: líder de operaciones · usuarios finales del sistema.</Aside>
+
+<CardGrid>
+  <LinkCard title="Roles y permisos" href="/3-operacion/roles-y-permisos/" description="Los 5 roles del sistema (Admin, YardManager, Operator, GateOperator, Viewer) con matriz de permisos y soporte multi-yard." />
+  <LinkCard title="Casos de uso del día a día" href="/3-operacion/casos-de-uso/" description="5 escenarios típicos con diagramas de flujo: registro con QR, captura manual de visitantes, salidas con sellos, discrepancias y cierres forzados." />
+</CardGrid>
+
+**Los 8 workflows operativos:**
+
+<CardGrid>
+  <LinkCard title="Registro de entrada" href="/3-operacion/workflows/registro-entrada/" description="QR de hoja de salida o captura manual + inspección 360° + selección de zona." />
+  <LinkCard title="Registro de salida" href="/3-operacion/workflows/registro-salida/" description="Verificación de sellos al salir, detección de discrepancias, inspección de daños." />
+  <LinkCard title="Rondín" href="/3-operacion/workflows/rondin/" description="Confirmación/corrección de zonas sugeridas por GPS — cierra el ciclo de validación GPS↔Manual." />
+  <LinkCard title="Anomalías" href="/3-operacion/workflows/anomalias/" description="Las 10 categorías de anomalías agrupadas por severidad, con workflow de resolución auditado." />
+  <LinkCard title="Modo caseta" href="/3-operacion/workflows/modo-caseta/" description="Vista especializada para personal de vigilancia con detección anticipada de trailers." />
+  <LinkCard title="Editor de layout" href="/3-operacion/workflows/editor-layout/" description="Cómo el Yard Manager modifica el diseño de zonas con versionado histórico." />
+  <LinkCard title="Trailers visitantes" href="/3-operacion/workflows/visitantes/" description="Flujo específico para trailers sin GPS — confirmación de zona obligatoria en rondín." />
+  <LinkCard title="Incidentes físicos" href="/3-operacion/workflows/incidentes/" description="Cómo se manejan los incidentes físicos detectados en el patio." />
+</CardGrid>
+
+### 4️⃣ Técnico — *¿Cómo está construido?*
+
+<Aside type="note">Audiencia: equipo de IT del cliente · arquitectos · tech leads. Páginas con pestañas "Resumen ejecutivo / Detalle técnico" para audiencia mixta.</Aside>
+
+<CardGrid>
+  <LinkCard title="Stack y arquitectura general" href="/4-tecnico/stack-y-arquitectura/" description=".NET 9 + Angular 18 + SQL Server 2022 + Samsara · diagrama de arquitectura · política deployment-per-customer." />
+  <LinkCard title="Decisiones técnicas clave (ADRs)" href="/4-tecnico/decisiones-clave/" description="7 ADRs destacados (038, 039, 040, 008, 001, 002, 035) con tabs por audiencia. Listado completo de 36 en anexos." />
+  <LinkCard title="Integraciones" href="/4-tecnico/integraciones/" description="Tres canales: webhook Samsara entrante, webhooks salientes firmados HMAC, API REST de consulta." />
+  <LinkCard title="Seguridad y compliance" href="/4-tecnico/seguridad-compliance/" description="RBAC con permisos por yard · audit log inmutable · LFPDPPP · retención de fotos 5 años para daños." />
+</CardGrid>
+
+### 5️⃣ Entrega — *¿Cuándo y qué entregamos?*
+
+<Aside type="note">Audiencia: sponsors ejecutivos del cliente · product owner.</Aside>
+
+<CardGrid>
+  <LinkCard title="Alcance del MVP" href="/5-entrega/alcance-mvp/" description="12 funcionalidades incluidas + 10 elementos explícitamente fuera de scope + cobertura del 92% del YMS actual." />
+  <LinkCard title="Roadmap por sprints" href="/5-entrega/roadmap/" description="Diagrama Gantt del MVP (~12 meses) + 5 hitos demostrables al cliente + ceremonias y riesgos." />
+  <LinkCard title="Próximos pasos" href="/5-entrega/proximos-pasos/" description="10 decisiones pendientes (D1-D10), accesos requeridos, roles del cliente y calendario sugerido de kickoff." />
+</CardGrid>
+
+### 📎 Anexos
+
+<CardGrid>
+  <LinkCard title="Glosario" href="/anexos/glosario/" description="Definiciones canónicas de Yard, Zone, TrailerSeal, ShipmentDocument, Assignment, MovementEvent, Anomaly, LayoutVersion y catálogos." />
+  <LinkCard title="ADRs completos (36 decisiones)" href="/anexos/adrs-completos/" description="Listado íntegro de las decisiones arquitectónicas en formato Nygard — disponible como descarga directa." />
+  <LinkCard title="Propuesta técnica completa" href="/anexos/propuesta-tecnica-completa/" description="Documento maestro técnico (~15,500 líneas, 693 KB) — fuente de verdad para implementación." />
+</CardGrid>
+
+---
+
+## Atajos por necesidad
+
+¿Llegaste con una pregunta específica? Salta directo:
+
+| Si vienes con esta pregunta… | Empieza por… |
+|---|---|
+| "¿Qué hace exactamente el sistema?" | [Los 8 pilares funcionales](/2-vision/8-pilares/) |
+| "¿Qué cambia respecto al sistema actual?" | [Antes vs Después](/2-vision/antes-vs-despues/) |
+| "¿Quién va a usar esto en el patio?" | [Roles y permisos](/3-operacion/roles-y-permisos/) |
+| "¿Cómo se va a sentir un día normal de operación?" | [Casos de uso del día a día](/3-operacion/casos-de-uso/) |
+| "¿Cómo está construido técnicamente?" | [Stack y arquitectura](/4-tecnico/stack-y-arquitectura/) |
+| "¿Cuánto tiempo va a tardar?" | [Roadmap por sprints](/5-entrega/roadmap/) |
+| "¿Qué necesitan de nosotros para empezar?" | [Próximos pasos](/5-entrega/proximos-pasos/) |
+| "Necesito el doc técnico completo" | [Propuesta técnica completa](/anexos/propuesta-tecnica-completa/) |
+
+---
+
+*Propuesta YMS — v1.5 — mayo 2026 · H&G Transportaciones SA de CV · Patio Dulces Nombres (Apodaca, NL).*

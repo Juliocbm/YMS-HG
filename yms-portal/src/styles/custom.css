@@ -1,0 +1,104 @@
+/* YMS Portal — estilos personalizados sobre Starlight */
+
+:root {
+  /* Paleta corporativa (azules para confianza + acentos cálidos para acción) */
+  --sl-color-accent-low: #0a2540;
+  --sl-color-accent: #1f6feb;
+  --sl-color-accent-high: #79b8ff;
+
+  --sl-color-bg-sidebar: var(--sl-color-bg);
+}
+
+/* ============================================================
+   Sidebar — destacar grupos (los 5 pasos del stepper)
+   ============================================================ */
+
+/* Encabezados de los grupos del sidebar más prominentes */
+.sidebar-content details > summary,
+.sidebar-content .top-level > li > details > summary,
+starlight-sidebar-state-persist details > summary {
+  font-weight: 700;
+  font-size: 0.95rem;
+  padding: 0.55rem 0.5rem;
+  border-radius: 6px;
+  margin-top: 0.25rem;
+  color: var(--sl-color-white);
+}
+
+/* Bullet del item activo dentro del sidebar — más visible */
+.sidebar-content a[aria-current='page'] {
+  background: linear-gradient(90deg, rgba(31, 111, 235, 0.18), transparent);
+  border-left: 3px solid var(--sl-color-accent);
+  font-weight: 600;
+  color: var(--sl-color-white) !important;
+}
+
+/* Hover de cualquier item del sidebar */
+.sidebar-content a:not([aria-current='page']):hover {
+  background: rgba(31, 111, 235, 0.08);
+  border-left: 3px solid rgba(31, 111, 235, 0.5);
+  transition: background 0.15s, border-color 0.15s;
+}
+
+/* Línea divisoria sutil entre grupos */
+.sidebar-content > ul > li:not(:first-child) {
+  border-top: 1px solid var(--sl-color-gray-5);
+  margin-top: 0.5rem;
+  padding-top: 0.5rem;
+}
+
+/* Tablas comparativas — celdas "antes" y "después" */
+.compare-table th {
+  background: var(--sl-color-bg-nav);
+}
+.compare-table td.before {
+  background: rgba(220, 53, 69, 0.08);
+  border-left: 3px solid #dc3545;
+}
+.compare-table td.after {
+  background: rgba(40, 167, 69, 0.08);
+  border-left: 3px solid #28a745;
+}
+
+/* Badges de severidad / estado de anomalías */
+.badge-low      { background: #6c757d; color: white; padding: 2px 8px; border-radius: 4px; font-size: 0.85em; }
+.badge-medium   { background: #ffc107; color: #212529; padding: 2px 8px; border-radius: 4px; font-size: 0.85em; }
+.badge-high     { background: #dc3545; color: white; padding: 2px 8px; border-radius: 4px; font-size: 0.85em; }
+.badge-info     { background: #17a2b8; color: white; padding: 2px 8px; border-radius: 4px; font-size: 0.85em; }
+
+/* Pilares y roles — cards más espaciados visualmente */
+.sl-markdown-content .card-grid {
+  margin-top: 1.5rem;
+}
+
+/* Pasos del stepper en landing */
+.stepper-hero {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 1rem;
+  margin: 2rem 0;
+}
+.stepper-step {
+  border: 1px solid var(--sl-color-gray-5);
+  border-radius: 8px;
+  padding: 1rem;
+  transition: transform 0.2s, border-color 0.2s;
+}
+.stepper-step:hover {
+  transform: translateY(-2px);
+  border-color: var(--sl-color-accent);
+}
+.stepper-step .step-number {
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--sl-color-accent);
+  line-height: 1;
+}
+.stepper-step .step-title {
+  font-weight: 600;
+  margin: 0.5rem 0 0.25rem;
+}
+.stepper-step .step-audience {
+  font-size: 0.85em;
+  color: var(--sl-color-gray-3);
+}

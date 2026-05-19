@@ -1,0 +1,19 @@
+{
+  "name": "yms-portal",
+  "type": "module",
+  "version": "0.1.0",
+  "description": "Portal de presentación al cliente — YMS (Yard Management System) para H&G Transportaciones / patio Dulces Nombres JCBM.",
+  "scripts": {
+    "dev": "astro dev",
+    "start": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "astro": "astro"
+  },
+  "dependencies": {
+    "@astrojs/starlight": "^0.30.6",
+    "astro": "^5.1.5",
+    "mermaid": "^11.15.0",
+    "sharp": "^0.33.5"
+  }
+}
